@@ -80,7 +80,7 @@ class HotSpotVMConfig extends HotSpotVMConfigAccess {
     final int nextSiblingOffset = getFieldOffset("Klass::_next_sibling", Integer.class, "Klass*");
     final int superCheckOffsetOffset = getFieldOffset("Klass::_super_check_offset", Integer.class, "juint");
     final int secondarySuperCacheOffset = getFieldOffset("Klass::_secondary_super_cache", Integer.class, "Klass*");
-
+    final int secondarySuperCacheUpdateCountOffset = getFieldOffset("Klass::_secondary_super_cache_update_count", Integer.class, "juint");
     final int classLoaderDataOffset = getFieldOffset("Klass::_class_loader_data", Integer.class, "ClassLoaderData*");
 
     /**

@@ -4362,9 +4362,10 @@ void MacroAssembler::check_klass_subtype_slow_path(Register sub_klass,
   // a couple of useful fields in sub_klass:
   int ss_offset = in_bytes(Klass::secondary_supers_offset());
   int sc_offset = in_bytes(Klass::secondary_super_cache_offset());
+  int scuc_offset = in_bytes(Klass::secondary_super_cache_update_count_offset());
   Address secondary_supers_addr(sub_klass, ss_offset);
-  Address super_cache_addr(     sub_klass, sc_offset);
-
+  Address super_cache_addr(sub_klass, sc_offset);
+  Address super_cache_update_count_addr( sub_klass, scuc_offset);
   // Do a linear scan of the secondary super-klass chain.
   // This code is rarely used, so simplicity is a virtue here.
   // The repne_scan instruction uses fixed registers, which we must spill.
@@ -4421,8 +4422,18 @@ void MacroAssembler::check_klass_subtype_slow_path(Register sub_klass,
         jccb(Assembler::notEqual, *L_failure);
   else  jcc(Assembler::notEqual, *L_failure);
 
+  if (pushed_rdi) { push(rdi); }
   // Success.  Cache the super we found and proceed in triumph.
+  // TODO:
+  // use lea to compute the sum replacing movl + inc
+  movl(rdi, super_cache_update_count_addr);
+  // TODO add test/cmp
   movptr(super_cache_addr, super_klass);
+  // TODO use cmovl using prev test result
+  incrementl(rdi);
+  movl(super_cache_update_count_addr, rdi);
+
+  if (pushed_rdi)  pop(rdi);
 
   if (L_success != &L_fallthrough) {
     jmp(*L_success);
