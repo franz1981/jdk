@@ -135,6 +135,8 @@ class Klass : public Metadata {
   // [Ljava/lang/String;, etc.  Set to zero for all other kinds of classes.
   Symbol*     _name;
 
+  // It reports the update count of _secondary_super_cache
+  julong      _secondary_super_cache_update_count;
   // Cache of last observed secondary supertype
   Klass*      _secondary_super_cache;
   // Array of all secondary supertypes
@@ -373,16 +375,17 @@ protected:
  public:
 
   // Compiler support
-  static ByteSize super_offset()                 { return in_ByteSize(offset_of(Klass, _super)); }
-  static ByteSize super_check_offset_offset()    { return in_ByteSize(offset_of(Klass, _super_check_offset)); }
-  static ByteSize primary_supers_offset()        { return in_ByteSize(offset_of(Klass, _primary_supers)); }
-  static ByteSize secondary_super_cache_offset() { return in_ByteSize(offset_of(Klass, _secondary_super_cache)); }
-  static ByteSize secondary_supers_offset()      { return in_ByteSize(offset_of(Klass, _secondary_supers)); }
-  static ByteSize java_mirror_offset()           { return in_ByteSize(offset_of(Klass, _java_mirror)); }
-  static ByteSize class_loader_data_offset()     { return in_ByteSize(offset_of(Klass, _class_loader_data)); }
-  static ByteSize modifier_flags_offset()        { return in_ByteSize(offset_of(Klass, _modifier_flags)); }
-  static ByteSize layout_helper_offset()         { return in_ByteSize(offset_of(Klass, _layout_helper)); }
-  static ByteSize access_flags_offset()          { return in_ByteSize(offset_of(Klass, _access_flags)); }
+  static ByteSize super_offset()                                { return in_ByteSize(offset_of(Klass, _super)); }
+  static ByteSize super_check_offset_offset()                   { return in_ByteSize(offset_of(Klass, _super_check_offset)); }
+  static ByteSize primary_supers_offset()                       { return in_ByteSize(offset_of(Klass, _primary_supers)); }
+  static ByteSize secondary_super_cache_offset()                { return in_ByteSize(offset_of(Klass, _secondary_super_cache)); }
+  static ByteSize secondary_super_cache_update_count_offset()   { return in_ByteSize(offset_of(Klass, _secondary_super_cache_update_count)); }
+  static ByteSize secondary_supers_offset()                     { return in_ByteSize(offset_of(Klass, _secondary_supers)); }
+  static ByteSize java_mirror_offset()                          { return in_ByteSize(offset_of(Klass, _java_mirror)); }
+  static ByteSize class_loader_data_offset()                    { return in_ByteSize(offset_of(Klass, _class_loader_data)); }
+  static ByteSize modifier_flags_offset()                       { return in_ByteSize(offset_of(Klass, _modifier_flags)); }
+  static ByteSize layout_helper_offset()                        { return in_ByteSize(offset_of(Klass, _layout_helper)); }
+  static ByteSize access_flags_offset()                         { return in_ByteSize(offset_of(Klass, _access_flags)); }
 
   // Unpacking layout_helper:
   static const int _lh_neutral_value           = 0;  // neutral non-array non-instance value
