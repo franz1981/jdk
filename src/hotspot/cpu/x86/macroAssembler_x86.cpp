@@ -4430,7 +4430,7 @@ void MacroAssembler::check_klass_subtype_slow_path(Register sub_klass,
   // TODO add test/cmp
   movptr(super_cache_addr, super_klass);
   // TODO use cmovl using prev test result
-  incrementl(rdi);
+  leal(rdi, Address(rdi, 1));
   movl(super_cache_update_count_addr, rdi);
 
   if (pushed_rdi)  pop(rdi);
