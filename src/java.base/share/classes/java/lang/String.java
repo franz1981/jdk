@@ -402,7 +402,11 @@ public final class String
             return;
         }
         if (COMPACT_STRINGS && (byte)hibyte == 0) {
-            this.value = Arrays.copyOfRange(ascii, offset, offset + count);
+            // inline Arrays::copyOfRange to allow JIT to
+            // get rid of any useless bound check
+            final byte[] copy = new byte[count];
+            System.arraycopy(ascii, offset, copy, 0, copy.length);
+            this.value = copy;
             this.coder = LATIN1;
         } else {
             hibyte <<= 8;
