@@ -38,6 +38,7 @@ import java.util.stream.StreamSupport;
 import jdk.internal.lang.CaseFolding;
 import jdk.internal.misc.Unsafe;
 import jdk.internal.util.ArraysSupport;
+import jdk.internal.util.Preconditions;
 import jdk.internal.vm.annotation.ForceInline;
 import jdk.internal.vm.annotation.IntrinsicCandidate;
 
@@ -1942,8 +1943,14 @@ final class StringUTF16 {
         putChar(value, i + 4, c5);
     }
 
+    // Force inlined, and calling intrinsics only, so that String.charAt never leaves a call
+    // on its UTF16 path. When that path is rarely taken C2 would otherwise not inline it
+    // ("low call site frequency"), and the call prevents hoisting of the loads of
+    // String.coder and String.value, range check elimination and unrolling in the
+    // caller's loop.
+    @ForceInline
     static char charAt(byte[] value, int index) {
-        checkIndex(index, value);
+        Preconditions.checkIndex(index, value.length >> 1, Preconditions.SIOOBE_FORMATTER);
         return getChar(value, index);
     }
 
